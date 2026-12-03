@@ -333,6 +333,8 @@
 #define STRING_ADJUST_OK              "Επιτυχία προσαρμογής"
 #define STRING_ADJUST_FAILED          "Η προσαρμογή απέτυχε. Δοκιμάστε ξανά"
 #define STRING_UNIFIEDMOVE            "Κίνηση"
+#define STRING_LOCALIZE               "Localize"
+#define STRING_CARVING                "Carving"
 #define STRING_UNIFIEDHEAT            "Θέρμανση/Ανεμιστήρας"
 #define STRING_TOUCH_TO_EXIT          "Αγγίξτε οπουδήποτε για έξοδο"
 #define STRING_MAINMENU               "Μενού"

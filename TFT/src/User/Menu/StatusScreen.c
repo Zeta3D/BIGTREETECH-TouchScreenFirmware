@@ -2,13 +2,13 @@
 #include "includes.h"
 
 #ifdef TFT70_V3_0
-  #define KEY_SPEEDMENU         KEY_ICON_3
-  #define KEY_FLOWMENU          (KEY_SPEEDMENU + 1)
+  #define KEY_DISABLE_STEPPERS  KEY_ICON_3
+  #define KEY_FLOWMENU          (KEY_DISABLE_STEPPERS + 1)
   #define KEY_MAINMENU          (KEY_FLOWMENU + 1)
   #define SET_SPEEDMENUINDEX(x) setSpeedItemIndex(x)
 #else
-  #define KEY_SPEEDMENU         KEY_ICON_3
-  #define KEY_MAINMENU          (KEY_SPEEDMENU + 1)
+  #define KEY_DISABLE_STEPPERS  KEY_ICON_3
+  #define KEY_MAINMENU          (KEY_DISABLE_STEPPERS + 1)
   #define SET_SPEEDMENUINDEX(x)
 #endif
 
@@ -18,7 +18,7 @@
   #define XYZ_STATUS "   X: %.2f   Y: %.2f   Z: %.2f   "
 #endif
 
-#define TOOL_TOGGLE_TIME 2000  // 1 seconds is 1000
+#define STATUS_UPDATE_INTERVAL 2000
 
 // text position rectangles for Live icons
 static const GUI_POINT ss_title_point   = {SS_ICON_WIDTH - BYTE_WIDTH / 2, SS_ICON_NAME_Y0};
@@ -47,10 +47,10 @@ static const MENUITEMS statusItems = {
   LABEL_READY,
   // icon                          label
   {
-    {ICON_STATUS_NOZZLE,           LABEL_NULL},
-    {ICON_STATUS_BED,              LABEL_NULL},
-    {ICON_STATUS_FAN,              LABEL_NULL},
-    {ICON_STATUS_SPEED,            LABEL_NULL},
+    {ICON_HOME,                    LABEL_HOME},
+    {ICON_LOCALIZE,                LABEL_LOCALIZE},
+    {ICON_MOVE,                    LABEL_MOVE},
+    {ICON_DISABLE_STEPPERS,        LABEL_DISABLE_STEPPERS},
     #ifdef TFT70_V3_0
       {ICON_STATUS_FLOW,             LABEL_NULL},
       {ICON_MAINMENU,                LABEL_MAINMENU},
@@ -59,15 +59,13 @@ static const MENUITEMS statusItems = {
       {ICON_NULL,                    LABEL_NULL},
     #endif
     {ICON_NULL,                    LABEL_NULL},
-    {ICON_PRINT,                   LABEL_PRINT},
+    {ICON_CARVING,                 LABEL_CARVING},
   }
 };
 
-static const uint8_t bedIcons[2]     = {ICON_STATUS_BED, ICON_STATUS_CHAMBER};
-#ifndef TFT70_V3_0
-  static const uint8_t speedIcons[2] = {ICON_STATUS_SPEED, ICON_STATUS_FLOW};
+#ifdef TFT70_V3_0
+  static const char * const speedID[2] = SPEED_ID;
 #endif
-static const char * const speedID[2] = SPEED_ID;
 
 static int8_t lastConnectionStatus = -1;
 static bool msgNeedRefresh = false;
@@ -134,69 +132,10 @@ static void statusDraw(void)
   #endif
 
   #ifdef TFT70_V3_0
-    char tempstr2[45];
-
-    // TOOL / EXT
-    lvIcon.iconIndex = ICON_STATUS_NOZZLE;
-    lvIcon.lines[0].text = heatShortID[currentTool];
-    sprintf(tempstr, "%3d℃", heatGetCurrentTemp(currentTool));
-    sprintf(tempstr2, "%3d℃", heatGetTargetTemp(currentTool));
-    lvIcon.lines[1].text = tempstr;
-    lvIcon.lines[2].text = tempstr2;
-
-    showLiveInfo(0, &lvIcon, false);
-
-    // BED / CHAMBER
-    lvIcon.iconIndex = bedIcons[currentBCIndex];
-    lvIcon.lines[0].text = heatShortID[BED + currentBCIndex];
-    sprintf(tempstr, "%3d℃", heatGetCurrentTemp(BED + currentBCIndex));
-    sprintf(tempstr2, "%3d℃", heatGetTargetTemp(BED + currentBCIndex));
-    lvIcon.lines[1].text = tempstr;
-    lvIcon.lines[2].text = tempstr2;
-
-    showLiveInfo(1, &lvIcon, infoSettings.chamber_en == 1);
-
     lvIcon.enabled[2] = false;
-  #else
-    // TOOL / EXT
-    lvIcon.iconIndex = ICON_STATUS_NOZZLE;
-    lvIcon.lines[0].text = heatShortID[currentTool];
-    sprintf(tempstr, "%3d/%-3d", heatGetCurrentTemp(currentTool), heatGetTargetTemp(currentTool));
-    lvIcon.lines[1].text = tempstr;
-
-    showLiveInfo(0, &lvIcon, false);
-
-    // BED
-    lvIcon.iconIndex = bedIcons[currentBCIndex];
-    lvIcon.lines[0].text = heatShortID[BED + currentBCIndex];
-    sprintf(tempstr, "%3d/%-3d", heatGetCurrentTemp(BED + currentBCIndex), heatGetTargetTemp(BED + currentBCIndex));
-    lvIcon.lines[1].text = tempstr;
-
-    showLiveInfo(1, &lvIcon, infoSettings.chamber_en == 1);
   #endif
 
-  // FAN
-  lvIcon.iconIndex = ICON_STATUS_FAN;
-  lvIcon.lines[0].text = fanID[currentFan];
-
-  if (infoSettings.fan_percentage == 1)
-    sprintf(tempstr, "%3d%%", fanGetCurrentPercent(currentFan));
-  else
-    sprintf(tempstr, "%3d", fanGetCurrentSpeed(currentFan));
-
-  lvIcon.lines[1].text = tempstr;
-
-  showLiveInfo(2, &lvIcon, false);
-
   #ifdef TFT70_V3_0
-    // SPEED
-    lvIcon.iconIndex = ICON_STATUS_SPEED;
-    lvIcon.lines[0].text = speedID[0];
-    sprintf(tempstr, "%3d%%", speedGetCurrentPercent(0));
-    lvIcon.lines[1].text = tempstr;
-
-    showLiveInfo(3, &lvIcon, false);
-
     // FLOW
     lvIcon.iconIndex = ICON_STATUS_FLOW;
     lvIcon.lines[0].text = speedID[1];
@@ -204,14 +143,6 @@ static void statusDraw(void)
     lvIcon.lines[1].text = tempstr;
 
     showLiveInfo(4, &lvIcon, false);
-  #else
-    // SPEED / FLOW
-    lvIcon.iconIndex = speedIcons[currentSpeedID];
-    lvIcon.lines[0].text = speedID[currentSpeedID];
-    sprintf(tempstr, "%3d%%", speedGetCurrentPercent(currentSpeedID));
-    lvIcon.lines[1].text = tempstr;
-
-    showLiveInfo(3, &lvIcon, true);
   #endif
 
   sprintf(tempstr, XYZ_STATUS, coordinateGetAxisActual(X_AXIS), coordinateGetAxisActual(Y_AXIS), coordinateGetAxisActual(Z_AXIS));
@@ -262,34 +193,14 @@ static inline void statusScrollMsg(void)
   GUI_RestoreColorDefault();
 }
 
-static inline void statusToggleTool(void)
+static inline void statusCycleInfo(void)
 {
-  if (nextScreenUpdate(TOOL_TOGGLE_TIME))
+  if (nextScreenUpdate(STATUS_UPDATE_INTERVAL))
   {
-    // increment hotend index
-    if (infoSettings.hotend_count > 1)
-      currentTool = (currentTool + 1) % infoSettings.hotend_count;
-
-    // switch bed/chamber index
-    if (infoSettings.chamber_en == 1)
-      TOGGLE_BIT(currentBCIndex, 0);
-
-    // increment fan index
-    if ((infoSettings.fan_count + infoSettings.ctrl_fan_en) > 1)
-    {
-      do
-      {
-        currentFan = (currentFan + 1) % MAX_FAN_COUNT;
-      } while (!fanIsValid(currentFan));
-    }
-
-    // switch speed/flow
-    TOGGLE_BIT(currentSpeedID, 0);
-
     statusDraw();
 
     // gcode queries must be call after drawStatus
-    coordinateQuery(MS_TO_SEC(TOOL_TOGGLE_TIME));
+    coordinateQuery(MS_TO_SEC(STATUS_UPDATE_INTERVAL));
     speedQuery();
     ctrlFanQuery();
   }
@@ -325,25 +236,19 @@ void menuStatus(void)
     switch (key_num)
     {
       case KEY_ICON_0:
-        heatSetCurrentIndex(LAST_NOZZLE);  // preselect last selected nozzle for "Heat" menu
-
-        OPEN_MENU(menuHeat);
+        OPEN_MENU(menuHome);
         break;
 
       case KEY_ICON_1:
-        heatSetCurrentIndex(BED);  // preselect the bed for "Heat" menu
-
-        OPEN_MENU(menuHeat);
+        storeCmd("G92 X0Y0Z0\n");
         break;
 
       case KEY_ICON_2:
-        OPEN_MENU(menuFan);
+        OPEN_MENU(menuMove);
         break;
 
-      case KEY_SPEEDMENU:
-        SET_SPEEDMENUINDEX(0);
-
-        OPEN_MENU(menuSpeed);
+      case KEY_DISABLE_STEPPERS:
+        storeCmd("M84\n");
         break;
 
       #ifdef TFT70_V3_0
@@ -368,7 +273,7 @@ void menuStatus(void)
         break;
     }
 
-    statusToggleTool();
+    statusCycleInfo();
 
     loopProcess();
   }

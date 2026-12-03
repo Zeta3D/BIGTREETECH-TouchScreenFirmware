@@ -333,6 +333,8 @@
 #define STRING_ADJUST_OK              "Ajustado com sucesso"
 #define STRING_ADJUST_FAILED          "Ajuste falhou, tente novamente"
 #define STRING_UNIFIEDMOVE            "Movimento"
+#define STRING_LOCALIZE               "Localize"
+#define STRING_CARVING                "Carving"
 #define STRING_UNIFIEDHEAT            "Heat/Fan"
 #define STRING_TOUCH_TO_EXIT          "Toque em qualquer lugar para sair"
 #define STRING_MAINMENU               "Menu"

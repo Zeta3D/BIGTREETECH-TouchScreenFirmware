@@ -333,6 +333,8 @@
 #define STRING_ADJUST_OK              "Kalibrálás sikeres."
 #define STRING_ADJUST_FAILED          "A kalibrálás sikertelen, próbáld újra."
 #define STRING_UNIFIEDMOVE            "Mozgás"
+#define STRING_LOCALIZE               "Localize"
+#define STRING_CARVING                "Carving"
 #define STRING_UNIFIEDHEAT            "Fűt/Hűt"
 #define STRING_TOUCH_TO_EXIT          "Érintsd meg a kilépéshez."
 #define STRING_MAINMENU               "Főmenü"

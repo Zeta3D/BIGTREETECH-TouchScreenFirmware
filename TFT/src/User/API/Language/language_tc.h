@@ -333,6 +333,8 @@
 #define STRING_ADJUST_OK              "校正成功"
 #define STRING_ADJUST_FAILED          "校正失敗"
 #define STRING_UNIFIEDMOVE            "運動"
+#define STRING_LOCALIZE               "Localize"
+#define STRING_CARVING                "Carving"
 #define STRING_UNIFIEDHEAT            "溫度"
 #define STRING_TOUCH_TO_EXIT          "觸控任意位置退出頁面"
 #define STRING_MAINMENU               "選單"

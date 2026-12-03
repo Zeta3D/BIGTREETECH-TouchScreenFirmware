@@ -333,6 +333,8 @@
 #define STRING_ADJUST_OK              "Nastavitev uspešna"
 #define STRING_ADJUST_FAILED          "Nastavitev neuspešna, prosim poskusi ponovno"
 #define STRING_UNIFIEDMOVE            "Vodenje"
+#define STRING_LOCALIZE               "Localize"
+#define STRING_CARVING                "Carving"
 #define STRING_UNIFIEDHEAT            "Gretje"
 #define STRING_TOUCH_TO_EXIT          "Klikni kjerkoli za izhod"
 #define STRING_MAINMENU               "Meni"

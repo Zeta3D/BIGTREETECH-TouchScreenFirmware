@@ -333,6 +333,8 @@
 #define STRING_ADJUST_OK              "Kalibracja powiodła się"
 #define STRING_ADJUST_FAILED          "Kalibracja nie powiodła się, spróbuj ponownie"
 #define STRING_UNIFIEDMOVE            "Ruch"
+#define STRING_LOCALIZE               "Localize"
+#define STRING_CARVING                "Carving"
 #define STRING_UNIFIEDHEAT            "Grz./Went."
 #define STRING_TOUCH_TO_EXIT          "Dotknij gdziekolwiek, aby wyjść"
 #define STRING_MAINMENU               "Menu"

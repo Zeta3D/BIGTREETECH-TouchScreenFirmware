@@ -333,6 +333,8 @@
 #define STRING_ADJUST_OK              "校正が成功しました"
 #define STRING_ADJUST_FAILED          "校正が失敗しました、も一度お試して下さい"
 #define STRING_UNIFIEDMOVE            "移動"
+#define STRING_LOCALIZE               "Localize"
+#define STRING_CARVING                "Carving"
 #define STRING_UNIFIEDHEAT            "加熱"
 #define STRING_TOUCH_TO_EXIT          "クリックして終了します"
 #define STRING_MAINMENU               "メニュー"

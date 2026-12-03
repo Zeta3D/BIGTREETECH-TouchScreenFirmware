@@ -333,6 +333,8 @@
 #define STRING_ADJUST_OK              "Успешная калибровка"
 #define STRING_ADJUST_FAILED          "Неудачная калибровка, попробуйте снова"
 #define STRING_UNIFIEDMOVE            "Движение"
+#define STRING_LOCALIZE               "Localize"
+#define STRING_CARVING                "Carving"
 #define STRING_UNIFIEDHEAT            "Нагрев"
 #define STRING_TOUCH_TO_EXIT          "Нажмите для возврата"
 #define STRING_MAINMENU               "Меню"

@@ -333,6 +333,8 @@
 #define STRING_ADJUST_OK              "Kalibrasyon başarılı."
 #define STRING_ADJUST_FAILED          "Kalibrasyon başarısız, lütfen tekrar deneyiniz."
 #define STRING_UNIFIEDMOVE            "Hareket"
+#define STRING_LOCALIZE               "Localize"
+#define STRING_CARVING                "Carving"
 #define STRING_UNIFIEDHEAT            "Isıtma/Fan"
 #define STRING_TOUCH_TO_EXIT          "Çıkmak için ekrana dokunun"
 #define STRING_MAINMENU               "Menü"

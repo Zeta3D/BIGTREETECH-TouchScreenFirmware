@@ -333,6 +333,8 @@
 #define STRING_ADJUST_OK              "Kalibrace úspěšná"
 #define STRING_ADJUST_FAILED          "Kalibrace selhala, zopakujte znovu"
 #define STRING_UNIFIEDMOVE            "Pohyb"
+#define STRING_LOCALIZE               "Localize"
+#define STRING_CARVING                "Carving"
 #define STRING_UNIFIEDHEAT            "Teplota"
 #define STRING_TOUCH_TO_EXIT          "Pro návrat se dotkněte obrazovky..."
 #define STRING_MAINMENU               "Menu"

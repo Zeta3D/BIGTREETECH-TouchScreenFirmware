@@ -333,6 +333,8 @@
 #define STRING_ADJUST_OK              "Erfolgreich kalibriert!"
 #define STRING_ADJUST_FAILED          "Kalibrierung fehlgeschlagen!\nErneut versuchen?"
 #define STRING_UNIFIEDMOVE            "Bewegung"
+#define STRING_LOCALIZE               "Localize"
+#define STRING_CARVING                "Carving"
 #define STRING_UNIFIEDHEAT            "Heiz.Lüft."
 #define STRING_TOUCH_TO_EXIT          "Zum Verlassen, Bildschirm berühren."
 #define STRING_MAINMENU               "Menü"

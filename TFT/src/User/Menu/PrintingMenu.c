@@ -51,27 +51,27 @@ enum
 
 enum
 {
-  ICON_POS_EXT = 0,
-  ICON_POS_BED,
-  ICON_POS_FAN,
-  ICON_POS_TIM,
+  ICON_POS_X = 0,
+  ICON_POS_Y,
   ICON_POS_Z,
+  ICON_POS_TIM,
+  ICON_POS_LAYER,
   ICON_POS_SPD,
 };
 
 static const GUI_RECT printingInfo_rect[6] = {
   {PS_ICON_VAL_X, PS_ICON_VAL_Y, PS_ICON_VAL_LG_EX, PS_ICON_VAL_Y + BYTE_HEIGHT},
   {PS_ICON_VAL_X, PS_ICON_VAL_Y, PS_ICON_VAL_LG_EX, PS_ICON_VAL_Y + BYTE_HEIGHT},
-  {PS_ICON_VAL_X, PS_ICON_VAL_Y, PS_ICON_VAL_SM_EX, PS_ICON_VAL_Y + BYTE_HEIGHT},
+  {PS_ICON_VAL_X - BYTE_WIDTH, PS_ICON_VAL_Y, PS_ICON_VAL_SM_EX - BYTE_WIDTH, PS_ICON_VAL_Y + BYTE_HEIGHT},
   {PS_ICON_VAL_X, PS_ICON_VAL_Y, PS_ICON_VAL_LG_EX, PS_ICON_VAL_Y + BYTE_HEIGHT},
   {PS_ICON_VAL_X, PS_ICON_VAL_Y, PS_ICON_VAL_LG_EX, PS_ICON_VAL_Y + BYTE_HEIGHT},
   {PS_ICON_VAL_X, PS_ICON_VAL_Y, PS_ICON_VAL_SM_EX, PS_ICON_VAL_Y + BYTE_HEIGHT}
 };
 
-static const uint8_t printingIcon[] = {ICON_PRINTING_NOZZLE, ICON_PRINTING_BED,    ICON_PRINTING_FAN,
+static const uint8_t printingIcon[] = {ICON_X,                ICON_Y,               ICON_Z,
                                        ICON_PRINTING_TIMER,  ICON_PRINTING_ZLAYER, ICON_PRINTING_SPEED};
 
-static const uint8_t printingIcon2nd[] = {ICON_PRINTING_CHAMBER, ICON_PRINTING_FLOW};
+static const uint8_t printingIcon2nd[] = {ICON_PRINTING_FLOW};
 
 static const char * const speedId[2] = {"Speed", "Flow "};
 
@@ -195,10 +195,8 @@ static void reDrawPrintingValue(uint8_t icon_pos, uint8_t draw_type)
 
   lvIcon.enabled[2] = false;
 
-  if (icon_pos == ICON_POS_BED && currentBCIndex != 0)  // bed & chamber
+  if (icon_pos == ICON_POS_SPD && currentSpeedID != 0)  // speed & flow
     lvIcon.iconIndex = printingIcon2nd[0];
-  else if (icon_pos == ICON_POS_SPD && currentSpeedID != 0)  // speed & flow
-    lvIcon.iconIndex = printingIcon2nd[1];
   else
     lvIcon.iconIndex = printingIcon[icon_pos];
 
@@ -215,16 +213,10 @@ static void reDrawPrintingValue(uint8_t icon_pos, uint8_t draw_type)
 
     switch (icon_pos)
     {
-      case ICON_POS_EXT:
-        lvIcon.lines[0].text = heatDisplayID[currentTool];
-        break;
-
-      case ICON_POS_BED:
-        lvIcon.lines[0].text = heatDisplayID[BED + currentBCIndex];
-        break;
-
-      case ICON_POS_FAN:
-        lvIcon.lines[0].text = fanID[currentFan];
+      case ICON_POS_X:
+      case ICON_POS_Y:
+      case ICON_POS_Z:
+        lvIcon.lines[0].text = "";
         break;
 
       case ICON_POS_TIM:
@@ -234,7 +226,7 @@ static void reDrawPrintingValue(uint8_t icon_pos, uint8_t draw_type)
           time_2_string(tempstrTop, TIME_FORMAT_STR, getPrintTime());
         break;
 
-      case ICON_POS_Z:
+      case ICON_POS_LAYER:
         if (layerDisplayType == SHOW_LAYER_BOTH)
           setLayerHeightText(tempstrTop);
         else if (layerDisplayType == CLEAN_LAYER_NUMBER || layerDisplayType == CLEAN_LAYER_BOTH)
@@ -271,19 +263,16 @@ static void reDrawPrintingValue(uint8_t icon_pos, uint8_t draw_type)
 
     switch (icon_pos)
     {
-      case ICON_POS_EXT:
-        sprintf(tempstrBottom, "%3d/%-3d", heatGetCurrentTemp(currentTool), heatGetTargetTemp(currentTool));
+      case ICON_POS_X:
+        snprintf(tempstrBottom, sizeof(tempstrBottom), "%8.2f", coordinateGetAxis(X_AXIS));
         break;
 
-      case ICON_POS_BED:
-        sprintf(tempstrBottom, "%3d/%-3d", heatGetCurrentTemp(BED + currentBCIndex), heatGetTargetTemp(BED + currentBCIndex));
+      case ICON_POS_Y:
+        snprintf(tempstrBottom, sizeof(tempstrBottom), "%8.2f", coordinateGetAxis(Y_AXIS));
         break;
 
-      case ICON_POS_FAN:
-        if (infoSettings.fan_percentage == 1)
-          sprintf(tempstrBottom, "%3d%%", fanGetCurrentPercent(currentFan));  // 4 chars
-        else
-          sprintf(tempstrBottom, "%3d ", fanGetCurrentSpeed(currentFan));  // 4 chars
+      case ICON_POS_Z:
+        snprintf(tempstrBottom, sizeof(tempstrBottom), "%8.2f", coordinateGetAxis(Z_AXIS));
         break;
 
       case ICON_POS_TIM:
@@ -293,7 +282,7 @@ static void reDrawPrintingValue(uint8_t icon_pos, uint8_t draw_type)
           time_2_string(tempstrBottom, TIME_FORMAT_STR, getPrintRemainingTime());
         break;
 
-      case ICON_POS_Z:
+      case ICON_POS_LAYER:
         if (layerDisplayType == SHOW_LAYER_HEIGHT)  // layer height
           setLayerHeightText(tempstrBottom);
         else if (layerDisplayType == SHOW_LAYER_NUMBER || layerDisplayType == SHOW_LAYER_BOTH)  // layer number or height & number (both)
@@ -324,34 +313,6 @@ static inline void toggleInfo(void)
 {
   if (nextScreenUpdate(TOGGLE_TIME))
   {
-    if (infoSettings.hotend_count > 1)
-    {
-      currentTool = (currentTool + 1) % infoSettings.hotend_count;
-
-      reDrawPrintingValue(ICON_POS_EXT, LIVE_INFO_TOP_ROW | LIVE_INFO_BOTTOM_ROW);
-    }
-
-    if (infoSettings.chamber_en == 1)
-    {
-      TOGGLE_BIT(currentBCIndex, 0);
-
-      reDrawPrintingValue(ICON_POS_BED, LIVE_INFO_ICON | LIVE_INFO_TOP_ROW | LIVE_INFO_BOTTOM_ROW);
-    }
-    else
-    {
-      reDrawPrintingValue(ICON_POS_BED, LIVE_INFO_TOP_ROW | LIVE_INFO_BOTTOM_ROW);
-    }
-
-    if ((infoSettings.fan_count + infoSettings.ctrl_fan_en) > 1)
-    {
-      do
-      {
-        currentFan = (currentFan + 1) % MAX_COOLING_FAN_COUNT;
-      } while (!fanIsValid(currentFan));
-
-      reDrawPrintingValue(ICON_POS_FAN, LIVE_INFO_TOP_ROW | LIVE_INFO_BOTTOM_ROW);
-    }
-
     TOGGLE_BIT(currentSpeedID, 0);
 
     reDrawPrintingValue(ICON_POS_SPD, LIVE_INFO_ICON | LIVE_INFO_TOP_ROW | LIVE_INFO_BOTTOM_ROW);
@@ -498,11 +459,14 @@ void menuPrinting(void)
     }
   };
 
-  uint8_t nowFan[MAX_FAN_COUNT] = {0};
   uint8_t oldProgress = 0;
   uint16_t curspeed[2] = {0};
   uint32_t time = 0;
-  HEATER nowHeat;
+  float nowPosition[3] = {
+    coordinateGetAxis(X_AXIS),
+    coordinateGetAxis(Y_AXIS),
+    coordinateGetAxis(Z_AXIS)
+  };
   float curLayerHeight = 0;
   float usedLayerHeight = 0;
   float prevLayerHeight = 0;
@@ -511,8 +475,6 @@ void menuPrinting(void)
   bool layerDrawEnabled = false;
   bool lastPause = isPaused();
   bool lastPrinting = isPrinting();
-
-  memset(&nowHeat, 0, sizeof(HEATER));
 
   if (lastPrinting == true)
   {
@@ -539,6 +501,9 @@ void menuPrinting(void)
   menuDrawPage(&printingItems);
   drawLiveInfo();
 
+  if (lastPrinting && infoFile.source >= FS_ONBOARD_MEDIA)
+    coordinateQuery(MS_TO_SEC(TOGGLE_TIME));
+
   #ifndef PORTRAIT_MODE
     if (lastPrinting == false)
       drawPrintInfo();
@@ -548,31 +513,25 @@ void menuPrinting(void)
   {
     //Scroll_DispString(&titleScroll, LEFT);  // scroll display file name will take too many CPU cycles
 
-    // check nozzle temp change
-    if (nowHeat.T[currentTool].current != heatGetCurrentTemp(currentTool) ||
-        nowHeat.T[currentTool].target != heatGetTargetTemp(currentTool))
+    float curPosition = coordinateGetAxis(X_AXIS);
+    if (nowPosition[X_AXIS] != curPosition)
     {
-      nowHeat.T[currentTool].current = heatGetCurrentTemp(currentTool);
-      nowHeat.T[currentTool].target = heatGetTargetTemp(currentTool);
-
-      reDrawPrintingValue(ICON_POS_EXT, LIVE_INFO_BOTTOM_ROW);
+      nowPosition[X_AXIS] = curPosition;
+      reDrawPrintingValue(ICON_POS_X, LIVE_INFO_BOTTOM_ROW);
     }
 
-    // check bed temp change
-    if (nowHeat.T[BED].current != heatGetCurrentTemp(BED) || nowHeat.T[BED].target != heatGetTargetTemp(BED))
+    curPosition = coordinateGetAxis(Y_AXIS);
+    if (nowPosition[Y_AXIS] != curPosition)
     {
-      nowHeat.T[BED].current = heatGetCurrentTemp(BED);
-      nowHeat.T[BED].target = heatGetTargetTemp(BED);
-
-      reDrawPrintingValue(ICON_POS_BED, LIVE_INFO_BOTTOM_ROW);
+      nowPosition[Y_AXIS] = curPosition;
+      reDrawPrintingValue(ICON_POS_Y, LIVE_INFO_BOTTOM_ROW);
     }
 
-    // check fan speed change
-    if (nowFan[currentFan] != fanGetCurrentSpeed(currentFan))
+    curPosition = coordinateGetAxis(Z_AXIS);
+    if (nowPosition[Z_AXIS] != curPosition)
     {
-      nowFan[currentFan] = fanGetCurrentSpeed(currentFan);
-
-      reDrawPrintingValue(ICON_POS_FAN, LIVE_INFO_BOTTOM_ROW);
+      nowPosition[Z_AXIS] = curPosition;
+      reDrawPrintingValue(ICON_POS_Z, LIVE_INFO_BOTTOM_ROW);
     }
 
     // check print time change
@@ -608,7 +567,7 @@ void menuPrinting(void)
         {
           usedLayerHeight = curLayerHeight;
 
-          reDrawPrintingValue(ICON_POS_Z, (layerDisplayType == SHOW_LAYER_BOTH) ? LIVE_INFO_TOP_ROW : LIVE_INFO_BOTTOM_ROW);
+          reDrawPrintingValue(ICON_POS_LAYER, (layerDisplayType == SHOW_LAYER_BOTH) ? LIVE_INFO_TOP_ROW : LIVE_INFO_BOTTOM_ROW);
         }
 
         if (ABS(curLayerHeight - prevLayerHeight) < LAYER_DELTA)
@@ -626,7 +585,7 @@ void menuPrinting(void)
       {
         prevLayerNumber = curLayerNumber;
 
-        reDrawPrintingValue(ICON_POS_Z, LIVE_INFO_BOTTOM_ROW);
+        reDrawPrintingValue(ICON_POS_LAYER, LIVE_INFO_BOTTOM_ROW);
       }
     }
 
@@ -692,16 +651,16 @@ void menuPrinting(void)
         layerDisplayType++;  // trigger cleaning previous values
 
         if (layerDisplayType != CLEAN_LAYER_HEIGHT)
-          reDrawPrintingValue(ICON_POS_Z, LIVE_INFO_TOP_ROW);
+          reDrawPrintingValue(ICON_POS_LAYER, LIVE_INFO_TOP_ROW);
 
-        reDrawPrintingValue(ICON_POS_Z, LIVE_INFO_BOTTOM_ROW);
+        reDrawPrintingValue(ICON_POS_LAYER, LIVE_INFO_BOTTOM_ROW);
 
         layerDisplayType = (layerDisplayType + 1) % 6;  // iterate layerDisplayType
 
         if (layerDisplayType != SHOW_LAYER_NUMBER)  // upper row content changes
-          reDrawPrintingValue(ICON_POS_Z, LIVE_INFO_TOP_ROW);
+          reDrawPrintingValue(ICON_POS_LAYER, LIVE_INFO_TOP_ROW);
 
-        reDrawPrintingValue(ICON_POS_Z, LIVE_INFO_BOTTOM_ROW);
+        reDrawPrintingValue(ICON_POS_LAYER, LIVE_INFO_BOTTOM_ROW);
         break;
 
       case PS_KEY_5:

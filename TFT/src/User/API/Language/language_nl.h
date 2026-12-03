@@ -333,6 +333,8 @@
 #define STRING_ADJUST_OK              "Calibratie Gelukt"
 #define STRING_ADJUST_FAILED          "Calibratie Mislukt, Probeer Opnieuw aub"
 #define STRING_UNIFIEDMOVE            "Beweging"
+#define STRING_LOCALIZE               "Localize"
+#define STRING_CARVING                "Carving"
 #define STRING_UNIFIEDHEAT            "Verwarm/Ventilator"
 #define STRING_TOUCH_TO_EXIT          "Aanraken om te verlaten"
 #define STRING_MAINMENU               "Menu"

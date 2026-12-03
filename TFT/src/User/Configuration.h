@@ -561,7 +561,7 @@
  *   Unit: [temperature in °C]
  *   Value range: [min: 20, max: 1000]
  */
-#define MIN_TEMP 180  // Default: 180
+#define MIN_TEMP 0  // Default: 180
 
 /**
  * Fan Maximum PWM Speed
