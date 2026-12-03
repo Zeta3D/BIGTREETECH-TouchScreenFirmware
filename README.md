@@ -1,3 +1,11 @@
+# Modifications for simple CNC on Artillery Genius
+I'm using this for vynil cutter and small CNC pieces with a dremel.
+I was using the TFT from V1Engineering but there were some things that I didn't like. Mainly that I could not see the XYZ coordinates. So I changed this screen to support what I needed.
+
+<img width="320" height="235" alt="main screen" src="https://github.com/user-attachments/assets/21d786b0-365c-41fd-b0ea-aae7a12d258b" />
+<img width="320" height="244" alt="carving_screen" src="https://github.com/user-attachments/assets/0467783b-2a89-4cb7-9b47-eb759309900b" />
+
+
 # Artillery Sidewinder X1 / X2 / Genius TFT FW + Marlin FW (for X1) + M600 support + Marlin mode (optional)
 
 A porting of BIGTREETECH TFT firmware on MKS TFT28 used on Artillery Sidewinder X1, X2 and Genius printers.
