@@ -69,11 +69,7 @@ static const GUI_RECT printingInfo_rect[6] = {
 };
 
 static const uint8_t printingIcon[] = {ICON_X,                ICON_Y,               ICON_Z,
-                                       ICON_PRINTING_TIMER,  ICON_PRINTING_ZLAYER, ICON_PRINTING_SPEED};
-
-static const uint8_t printingIcon2nd[] = {ICON_PRINTING_FLOW};
-
-static const char * const speedId[2] = {"Speed", "Flow "};
+                                       ICON_PRINTING_TIMER,  ICON_CARVING_ZLAYER, ICON_PRINTING_SPEED};
 
 static PROGRESS_DISPLAY progDisplayType;
 static LAYER_TYPE layerDisplayType;
@@ -195,10 +191,7 @@ static void reDrawPrintingValue(uint8_t icon_pos, uint8_t draw_type)
 
   lvIcon.enabled[2] = false;
 
-  if (icon_pos == ICON_POS_SPD && currentSpeedID != 0)  // speed & flow
-    lvIcon.iconIndex = printingIcon2nd[0];
-  else
-    lvIcon.iconIndex = printingIcon[icon_pos];
+  lvIcon.iconIndex = printingIcon[icon_pos];
 
   if (draw_type & LIVE_INFO_TOP_ROW)
   {
@@ -236,7 +229,7 @@ static void reDrawPrintingValue(uint8_t icon_pos, uint8_t draw_type)
         break;
 
       case ICON_POS_SPD:
-        lvIcon.lines[0].text = speedId[currentSpeedID];
+        lvIcon.lines[0].text = "Speed";
         break;
 
       default:
@@ -292,7 +285,7 @@ static void reDrawPrintingValue(uint8_t icon_pos, uint8_t draw_type)
         break;
 
       case ICON_POS_SPD:
-        sprintf(tempstrBottom, "%3d%%", speedGetCurrentPercent(currentSpeedID));
+        sprintf(tempstrBottom, "%3d%%", speedGetCurrentPercent(0));
         break;
 
       default:
@@ -313,10 +306,6 @@ static inline void toggleInfo(void)
 {
   if (nextScreenUpdate(TOGGLE_TIME))
   {
-    TOGGLE_BIT(currentSpeedID, 0);
-
-    reDrawPrintingValue(ICON_POS_SPD, LIVE_INFO_ICON | LIVE_INFO_TOP_ROW | LIVE_INFO_BOTTOM_ROW);
-
     speedQuery();
 
     if (infoFile.source >= FS_ONBOARD_MEDIA)
@@ -460,7 +449,7 @@ void menuPrinting(void)
   };
 
   uint8_t oldProgress = 0;
-  uint16_t curspeed[2] = {0};
+  uint16_t curspeed = 0;
   uint32_t time = 0;
   float nowPosition[3] = {
     coordinateGetAxis(X_AXIS),
@@ -589,10 +578,10 @@ void menuPrinting(void)
       }
     }
 
-    // check change in speed or flow
-    if (curspeed[currentSpeedID] != speedGetCurrentPercent(currentSpeedID))
+    // check change in speed
+    if (curspeed != speedGetCurrentPercent(0))
     {
-      curspeed[currentSpeedID] = speedGetCurrentPercent(currentSpeedID);
+      curspeed = speedGetCurrentPercent(0);
 
       reDrawPrintingValue(ICON_POS_SPD, LIVE_INFO_BOTTOM_ROW);
     }

@@ -153,4 +153,5 @@ X_ICON (LOCALIZE)
 X_ICON (X)
 X_ICON (Y)
 X_ICON (Z)
+X_ICON (CARVING_ZLAYER)
 // After changing/adding/removing an icon, change the ICON_FLASH_SIGN in Settings.h
